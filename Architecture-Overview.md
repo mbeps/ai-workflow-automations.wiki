@@ -68,7 +68,7 @@ The principal technology stack components are:
 
 ---
 
-## Repository Structure
+# Repository Structure
 
 The repository is a single Next.js monolith. Key directories and their responsibilities:
 
@@ -86,7 +86,7 @@ The repository is a single Next.js monolith. Key directories and their responsib
 
 ---
 
-## Core Data Model
+# Core Data Model
 
 The database contains nine tables split into two groups. The **auth group** (`user`, `session`, `account`, `verification`) is owned entirely by Better Auth and uses lowercase names. The **application group** (`Workflow`, `Node`, `Connection`, `Execution`, `Credential`) uses PascalCase names and is managed via Prisma migrations. The project uses the `pgvector/pgvector:pg17` Docker image [20], which bundles the pgvector extension for future vector/semantic search capabilities alongside the standard PostgreSQL 17 feature set.
 
@@ -135,7 +135,7 @@ Three enums govern node taxonomy (`NodeType`, 11 values), credential providers (
 
 ---
 
-## Authentication & Identity
+# Authentication & Identity
 
 Better Auth provides a self-hosted auth layer with no dependency on a third-party auth service. Three sign-in paths are supported:
 
@@ -184,7 +184,7 @@ sequenceDiagram
 
 ---
 
-## Data Access Layer
+# Data Access Layer
 
 All client–server communication uses tRPC v11 [2], which generates a fully typesafe API surface without a separate schema definition step. Three routers expose 15 procedures in total:
 
@@ -226,7 +226,7 @@ tRPC is initialised with superjson [12] as the transport codec, enabling rich ty
 
 ---
 
-## Workflow Execution Engine
+# Workflow Execution Engine
 
 Triggering a workflow always resolves to a single `sendWorkflowExecution()` call, regardless of source. This function calls `inngest.send()` with a CUID2 event ID for idempotency; Inngest [5] routes the event back to `/api/inngest` via an HTTP callback, invoking the `executeWorkflow` durable function.
 
@@ -284,7 +284,7 @@ The executor registry maps each `NodeType` enum value to a typed executor functi
 
 ---
 
-## Credential Management
+# Credential Management
 
 API credentials (OpenAI, Anthropic, Gemini, and OpenRouter keys) are encrypted before being written to the database and are never decrypted in tRPC handlers or sent to the browser. The encryption scheme is AES-256-GCM [13] using the `cryptr` [19] library, with key material derived via PBKDF2-SHA512 [14] at 100,000 iterations with a fresh 64-byte salt per operation.
 
@@ -300,7 +300,7 @@ Decryption occurs exclusively inside the Inngest step executor, at the moment an
 
 ---
 
-## Billing & Subscription Gating
+# Billing & Subscription Gating
 
 Polar.sh [8] acts as Merchant of Record; no billing or subscription tables exist in the application database.
 
@@ -317,7 +317,7 @@ Polar.sh [8] acts as Merchant of Record; no billing or subscription tables exist
 
 ---
 
-## Observability
+# Observability
 
 Sentry [9] is initialised across three separate runtimes — Node.js server, browser, and Edge — each with its own configuration file (`sentry.server.config.ts`, `instrumentation-client.ts`, `sentry.edge.config.ts`). This ensures errors originating from API routes, client-side React components, and Edge middleware are all captured and attributed correctly.
 
@@ -325,7 +325,7 @@ The Inngest Dev Server (default port 8288) provides step-level execution logs, r
 
 ---
 
-## Key Architectural Decisions
+# Key Architectural Decisions
 
 - **Durable execution via Inngest rather than a custom queue worker.** Inngest provides retries, step-level checkpointing, and an AI gateway out of the box, removing the need to build and operate a job queue, retry scheduler, and observability dashboard separately. The trade-off is an external dependency and a mandatory HTTP-callback loop in all environments, including local development via the Inngest Dev Server.
 
@@ -335,7 +335,7 @@ The Inngest Dev Server (default port 8288) provides step-level execution logs, r
 
 ---
 
-## References
+# References
 
 1. [Next.js App Router][1]
 2. [tRPC][2]
