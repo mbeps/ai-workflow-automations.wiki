@@ -131,8 +131,6 @@ erDiagram
 
 Three enums govern node taxonomy (`NodeType`, 11 values), credential providers (`CredentialType`: `OPENAI`, `ANTHROPIC`, `GEMINI`, `OPENROUTER`), and job state (`ExecutionStatus`: `RUNNING`, `SUCCESS`, `FAILED`). All cascading deletes propagate from `user` downwards; the `Credential → Node` foreign key is `SET NULL` so that deleting a credential does not destroy the nodes that referenced it.
 
-→ *Deep-dive: [Database Design](database-design/database-design.md)*
-
 ---
 
 # Authentication & Identity
@@ -180,8 +178,6 @@ sequenceDiagram
     App-->>Br: Set-Cookie (httpOnly, 7-day)
 ```
 
-→ *Deep-dive: [Authentication](authentication.md)*
-
 ---
 
 # Data Access Layer
@@ -221,8 +217,6 @@ flowchart LR
 ```
 
 tRPC is initialised with superjson [12] as the transport codec, enabling rich types (dates, Maps, Sets) to survive serialisation. The Next.js App Router integration uses `createHydrationHelpers` for SSR prefetching, so Server Components can pre-populate the TanStack Query [10] cache before the client hydrates.
-
-→ *Deep-dive: [tRPC Data Access Layer](trpc-data-access-layer.md)*
 
 ---
 
@@ -280,8 +274,6 @@ The executor registry maps each `NodeType` enum value to a typed executor functi
 
 > **Note:** The Inngest Realtime channel infrastructure is currently scaffolded but non-operational. The `publish` function used in each node executor is a no-op placeholder. Real-time node status indicators on the canvas editor do not update during execution.
 
-→ *Deep-dive: [Workflow & Editor Architecture](workflow-and-editor-architecture.md) · [Background Jobs](background-jobs.md)*
-
 ---
 
 # Credential Management
@@ -295,8 +287,6 @@ salt[64 B] | IV[16 B] | auth-tag[16 B] | ciphertext[N B]  (hex-encoded)
 ```
 
 Decryption occurs exclusively inside the Inngest step executor, at the moment an AI node is about to make an external API call. Plaintext is never persisted to the database or emitted in logs.
-
-→ *Deep-dive: [Credential Encryption](credential-encryption.md)*
 
 ---
 
